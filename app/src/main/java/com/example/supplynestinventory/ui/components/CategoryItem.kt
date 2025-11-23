@@ -1,6 +1,7 @@
 package com.example.supplynestinventory.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,33 +22,38 @@ import com.example.supplynestinventory.ui.theme.LightGrey
 @Composable
 fun CategoryItem(
     category: InventoryCategory,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .fillMaxHeight()
             .background(LightGrey, RoundedCornerShape(12.dp))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         // Icon
         CategoryIcon(iconType = category.iconType, color = category.iconColor)
         
+        Spacer(modifier = Modifier.height(12.dp))
+        
         // Category name
         Text(
             text = category.name,
-            fontSize = 18.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
-            color = DarkGrey,
-            modifier = Modifier.weight(1f).padding(start = 16.dp)
+            color = DarkGrey
         )
+        
+        Spacer(modifier = Modifier.height(8.dp))
         
         // Count
         Text(
             text = category.count.toString(),
-            fontSize = 18.sp,
+            fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = DarkGrey
         )
