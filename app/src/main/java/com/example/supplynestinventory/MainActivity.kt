@@ -15,7 +15,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.supplynestinventory.model.sampleCategories
 import com.example.supplynestinventory.ui.components.BottomNavItem
 import com.example.supplynestinventory.ui.screens.AddScreen
 import com.example.supplynestinventory.ui.screens.CategoryDetailScreen
@@ -78,12 +77,16 @@ fun SupplyNestNavigation() {
             InventoryScreen(
                 currentRoute = BottomNavItem.Inventory.route,
                 onNavigate = { route ->
-                    navController.navigate(route) {
-                        popUpTo(BottomNavItem.Home.route) {
-                            saveState = true
+                    if (route.startsWith("item/edit/")) {
+                        navController.navigate(route)
+                    } else {
+                        navController.navigate(route) {
+                            popUpTo(BottomNavItem.Home.route) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                        launchSingleTop = true
-                        restoreState = true
                     }
                 }
             )
@@ -92,12 +95,22 @@ fun SupplyNestNavigation() {
             AddScreen(
                 currentRoute = BottomNavItem.Add.route,
                 onNavigate = { route ->
-                    navController.navigate(route) {
-                        popUpTo(BottomNavItem.Home.route) {
-                            saveState = true
+                    if (route == "inventory") {
+                        navController.navigate(BottomNavItem.Inventory.route) {
+                            popUpTo(BottomNavItem.Home.route) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                        launchSingleTop = true
-                        restoreState = true
+                    } else {
+                        navController.navigate(route) {
+                            popUpTo(BottomNavItem.Home.route) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 }
             )
@@ -126,14 +139,89 @@ fun SupplyNestNavigation() {
             )
         ) { backStackEntry ->
             val categoryName = backStackEntry.arguments?.getString("categoryName") ?: ""
-            val category = sampleCategories.find { it.name == categoryName }
+            // Create a temporary category for display - counts will be loaded from database
+            val category = when (categoryName) {
+                "Yarn" -> com.example.supplynestinventory.model.InventoryCategory(
+                    name = "Yarn",
+                    count = 0,
+                    iconColor = com.example.supplynestinventory.ui.theme.Teal,
+                    iconType = com.example.supplynestinventory.model.CategoryIcon.YARN
+                )
+                "Hooks" -> com.example.supplynestinventory.model.InventoryCategory(
+                    name = "Hooks",
+                    count = 0,
+                    iconColor = com.example.supplynestinventory.ui.theme.Brown,
+                    iconType = com.example.supplynestinventory.model.CategoryIcon.HOOK
+                )
+                "Needles" -> com.example.supplynestinventory.model.InventoryCategory(
+                    name = "Needles",
+                    count = 0,
+                    iconColor = com.example.supplynestinventory.ui.theme.Brown,
+                    iconType = com.example.supplynestinventory.model.CategoryIcon.NEEDLE
+                )
+                "Stitch Markers" -> com.example.supplynestinventory.model.InventoryCategory(
+                    name = "Stitch Markers",
+                    count = 0,
+                    iconColor = com.example.supplynestinventory.ui.theme.Orange,
+                    iconType = com.example.supplynestinventory.model.CategoryIcon.STITCH_MARKER
+                )
+                else -> null
+            }
             
             if (category != null) {
                 CategoryDetailScreen(
                     category = category,
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigate = { route ->
+                        if (route.startsWith("item/edit/")) {
+                            navController.navigate(route)
+                        } else {
+                            navController.navigate(route) {
+                                popUpTo(BottomNavItem.Home.route) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    }
                 )
             }
+        }
+        
+        // Item edit screen with item ID as argument
+        composable(
+            route = "item/edit/{itemId}",
+            arguments = listOf(
+                navArgument("itemId") {
+                    type = NavType.LongType
+                }
+            )
+        ) { backStackEntry ->
+            val itemId = backStackEntry.arguments?.getLong("itemId") ?: 0L
+            AddScreen(
+                currentRoute = "item/edit/$itemId",
+                onNavigate = { route ->
+                    if (route == "inventory") {
+                        navController.navigate(BottomNavItem.Inventory.route) {
+                            popUpTo(BottomNavItem.Home.route) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    } else {
+                        navController.navigate(route) {
+                            popUpTo(BottomNavItem.Home.route) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                },
+                itemId = itemId
+            )
         }
     }
 }
