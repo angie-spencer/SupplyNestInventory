@@ -1,0 +1,36 @@
+# ===============================================
+# UPCitemdb API Configuration
+# ===============================================
+# Sign up for a free API key at: https://www.upcitemdb.com/api
+
+# Your UPCitemdb API key (required for production)
+upc.api.key=YOUR_API_KEY_HERE
+
+# ===============================================
+# Release Signing Configuration
+# ===============================================
+# Required for building release APKs that can be published to Play Store
+# See APP_SIGNING.md for instructions on generating a keystore
+
+# Path to your release keystore file (can be absolute or relative to project root)
+release.keystore.path=release.keystore
+# release.keystore.path=/path/to/your/release.keystore
+
+# Keystore password (the password you set when creating the keystore)
+release.keystore.password=YOUR_KEYSTORE_PASSWORD
+
+# Key alias (the alias you used when creating the key)
+release.key.alias=YOUR_KEY_ALIAS
+
+# Key password (the password for the specific key, often same as keystore password)
+release.key.password=YOUR_KEY_PASSWORD
+
+# ===============================================
+# IMPORTANT SECURITY NOTES
+# ===============================================
+# - This file is gitignored and should NEVER be committed to version control
+# - Keep your keystore and passwords secure and backed up safely
+# - For CI/CD, use environment variables instead of local.properties
+# - Each developer needs their own copy of this file
+# ===============================================
+
