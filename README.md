@@ -28,6 +28,8 @@ A modern, feature-rich Android inventory management app for craft supplies and y
 - 30-day local caching of all lookups
 - Retry logic with exponential backoff
 - Works offline with cached data
+- Network connectivity checks before API calls
+- Automatic fallback to cache when offline
 
 ### 🎨 Color Management
 - Manufacturer color names
@@ -41,6 +43,20 @@ A modern, feature-rich Android inventory management app for craft supplies and y
 - Quantity tracking with add/subtract
 - Additional information from API auto-displayed
 - Modern, cozy UI with Material 3 design
+
+### 🔥 Crash Reporting
+- Firebase Crashlytics integration
+- Real-time crash and ANR reporting
+- Non-fatal exception tracking
+- Custom logging and keys for debugging
+- Production-ready with privacy controls
+
+### 🌐 Network Connectivity
+- Real-time network status monitoring
+- Visual network status banner
+- Pre-flight network checks before API calls
+- Graceful offline handling
+- Smart fallback to cached data
 
 ## 🏗️ Tech Stack
 
@@ -58,6 +74,10 @@ A modern, feature-rich Android inventory management app for craft supplies and y
 - **HTTP Client**: Retrofit 2.9.0
 - **Logging**: OkHttp Logging Interceptor
 - **JSON**: Gson
+
+### Analytics & Monitoring
+- **Crash Reporting**: Firebase Crashlytics
+- **Analytics**: Firebase Analytics
 
 ### Build
 - **Gradle**: Kotlin DSL
@@ -91,7 +111,13 @@ A modern, feature-rich Android inventory management app for craft supplies and y
    
    See **[API_SETUP.md](API_SETUP.md)** for detailed instructions.
 
-3. **Build and Run**
+3. **Configure Firebase Crashlytics** (Optional - currently disabled)
+   - ⚠️ **Note**: Firebase is temporarily disabled to allow building without `google-services.json`
+   - The app works fully without Firebase (crash reporting disabled only)
+   - To enable: See **[FIREBASE_SETUP_NEEDED.md](FIREBASE_SETUP_NEEDED.md)** for quick setup
+   - Or see **[CRASH_REPORTING.md](CRASH_REPORTING.md)** for detailed instructions
+
+4. **Build and Run**
    ```bash
    ./gradlew assembleDebug
    ./gradlew installDebug
@@ -99,12 +125,16 @@ A modern, feature-rich Android inventory management app for craft supplies and y
 
 ## 📖 Documentation
 
-- **[PRODUCTION_READY.md](PRODUCTION_READY.md)** - Production readiness overview
+- **[PRODUCTION_FEATURES_SUMMARY.md](PRODUCTION_FEATURES_SUMMARY.md)** - Complete production features overview
+- **[PRODUCTION_READY.md](PRODUCTION_READY.md)** - Production readiness detailed guide
 - **[API_SETUP.md](API_SETUP.md)** - Complete UPCitemdb API setup guide
 - **[APP_SIGNING.md](APP_SIGNING.md)** - App signing and keystore setup guide
 - **[DATABASE_MIGRATIONS.md](DATABASE_MIGRATIONS.md)** - Database schema migration guide
 - **[CAMERA_PERMISSIONS.md](CAMERA_PERMISSIONS.md)** - Runtime camera permission handling guide
+- **[CRASH_REPORTING.md](CRASH_REPORTING.md)** - Firebase Crashlytics setup and usage guide
+- **[NETWORK_CONNECTIVITY.md](NETWORK_CONNECTIVITY.md)** - Network connectivity monitoring guide
 - **[local.properties.example](local.properties.example)** - Configuration template
+- **[app/google-services.json.example](app/google-services.json.example)** - Firebase configuration template
 
 ## 🏛️ Architecture
 

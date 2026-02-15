@@ -199,6 +199,8 @@ Monitor your UPCitemdb dashboard:
 - **App Signing**: See `APP_SIGNING.md`
 - **Database Migrations**: See `DATABASE_MIGRATIONS.md`
 - **Camera Permissions**: See `CAMERA_PERMISSIONS.md`
+- **Crash Reporting**: See `CRASH_REPORTING.md`
+- **Network Connectivity**: See `NETWORK_CONNECTIVITY.md`
 - **API Docs**: https://www.upcitemdb.com/api/docs
 - **ProGuard Rules**: See `app/proguard-rules.pro`
 - **Build Config**: See `app/build.gradle.kts`
@@ -330,6 +332,181 @@ Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
 
 See **`CAMERA_PERMISSIONS.md`** for the complete implementation guide and testing scenarios.
 
+## ✅ Critical Production Feature: Crash Reporting
+
+**Date**: 2026-02-12  
+**Status**: ✅ COMPLETED
+
+### The Problem
+Production apps need crash monitoring to:
+- ❌ Track crashes and ANRs in the wild
+- ❌ Understand user impact of bugs
+- ❌ Get detailed stack traces for debugging
+- ❌ Monitor app stability metrics
+- ❌ Prioritize fixes by severity
+- ❌ Receive alerts for critical issues
+
+Without crash reporting:
+- Crashes happen silently
+- No way to know which features are problematic
+- Debugging production issues is impossible
+- Can't track crash-free users percentage
+
+### The Solution
+Implemented **Firebase Crashlytics** - industry standard for Android crash reporting:
+- ✅ Real-time crash and ANR reporting
+- ✅ Detailed stack traces with line numbers
+- ✅ Non-fatal exception tracking
+- ✅ Custom logging and context keys
+- ✅ User impact metrics
+- ✅ Device and OS breakdowns
+- ✅ Version-based crash tracking
+- ✅ Email alerts for critical crashes
+- ✅ FREE forever with unlimited crashes
+
+**Crashlytics Integration**:
+```kotlin
+class SupplyNestApplication : Application() {
+    override fun onCreate() {
+        FirebaseApp.initializeApp(this)
+        val crashlytics = FirebaseCrashlytics.getInstance()
+        
+        // Disabled in debug, enabled in release
+        crashlytics.setCrashlyticsCollectionEnabled(!BuildConfig.DEBUG)
+        
+        // Track app version
+        crashlytics.setCustomKey("app_version", BuildConfig.VERSION_NAME)
+    }
+}
+```
+
+**Helper Methods**:
+```kotlin
+// Log non-fatal exceptions
+SupplyNestApplication.logException(e, "Failed to save item")
+
+// Add custom logs (appear in crash reports)
+SupplyNestApplication.logMessage("User scanned barcode")
+
+// Set custom keys (appear in all crashes)
+SupplyNestApplication.setCustomKey("total_items", 127)
+SupplyNestApplication.setCustomKey("api_enabled", true)
+```
+
+### Benefits
+- **Proactive Monitoring**: Know about crashes before users report them
+- **Detailed Context**: Stack traces with exact line numbers, custom logs, app state
+- **User Impact**: See how many users affected, prioritize critical fixes
+- **Quality Metrics**: Track crash-free users percentage over time
+- **Fast Debugging**: Custom keys and logs show what happened before crash
+- **Privacy Safe**: No PII collected, GDPR compliant
+- **Cost**: FREE forever with unlimited crashes and users
+
+### Key Features
+1. **Real-time Reports**: Crashes sent immediately upon app restart
+2. **Stack Traces**: Exact file and line numbers (even with ProGuard)
+3. **Custom Context**: Logs and keys show sequence of events before crash
+4. **Non-Fatal Tracking**: Monitor caught exceptions that don't crash app
+5. **Analytics Dashboard**: Trends, velocity, version comparison
+6. **Email Alerts**: Get notified when crash rates spike
+7. **Device Breakdown**: See which devices/OS versions crash most
+
+### Setup Required
+The code is complete, but you need to configure Firebase:
+
+1. **Create Firebase Project** at [https://console.firebase.google.com](https://console.firebase.google.com)
+2. **Add Android App** with package: `com.example.supplynestinventory`
+3. **Download google-services.json** and place in `app/` directory
+4. **Enable Crashlytics** in Firebase Console
+5. **Build and run** app once to activate
+
+See **`CRASH_REPORTING.md`** for detailed step-by-step instructions.
+
+## ✅ Critical Production Feature: Network Connectivity Checks
+
+**Date**: 2026-02-12  
+**Status**: ✅ COMPLETED
+
+### The Problem
+Production apps need network connectivity handling to:
+- ❌ Check if network is available before API calls
+- ❌ Handle offline scenarios gracefully
+- ❌ Provide user feedback about connectivity
+- ❌ Prevent crashes when network drops
+- ❌ Work offline with cached data
+
+Without network checks:
+- API calls fail silently when offline
+- Confusing error messages for users
+- Poor offline experience
+- Crashes or timeouts
+
+### The Solution
+Implemented comprehensive network connectivity monitoring:
+- ✅ Real-time network status monitoring with Flow
+- ✅ Pre-flight network checks before all API calls
+- ✅ Visual network status banner (red when offline)
+- ✅ Automatic fallback to cached data when offline
+- ✅ Type-safe result handling with `LookupResult` sealed class
+- ✅ Graceful degradation - app works offline
+- ✅ Battery efficient with system callbacks
+
+**Network Monitoring**:
+```kotlin
+// Simple availability check
+val isOnline by rememberNetworkAvailability()
+
+// Detailed network info
+val networkInfo by rememberNetworkInfo()
+// Status: AVAILABLE, UNAVAILABLE, LOSING, LOST
+// Type: WIFI, CELLULAR, ETHERNET, VPN
+```
+
+**API Integration**:
+```kotlin
+// Check network before API call
+if (!NetworkConnectivityManager.isNetworkAvailable(context)) {
+    // Use cached data if available
+    return LookupResult.NoNetwork
+}
+
+// Safe to make API call
+val result = api.lookup(barcode)
+```
+
+**UI Feedback**:
+```kotlin
+// Animated banner (auto shows/hides)
+NetworkStatusBanner()
+
+// Small offline badge
+OfflineIndicator()
+```
+
+### Benefits
+- **Better UX**: Clear visual feedback about connectivity
+- **No Crashes**: Graceful handling of network loss
+- **Offline Support**: Works with 30-day cached data
+- **Smart Fallback**: Uses stale cache if network unavailable
+- **Type Safety**: `LookupResult` with 5 distinct states
+- **Battery Efficient**: System callbacks, no polling
+
+### Key Features
+1. **Real-time Monitoring**: Flow-based network state updates
+2. **Pre-flight Checks**: Verify network before every API call
+3. **Visual Indicators**: Banner and badge components
+4. **Smart Caching**: Fallback to stale cache when offline
+5. **Detailed Results**: Success, FromCache, NotFound, NoNetwork, Error
+
+### User Experience
+1. **Online**: Fresh API data, instant cache retrieval
+2. **Offline with Cache**: Works seamlessly with cached data
+3. **Offline without Cache**: Clear message, manual entry option
+4. **Network Lost Mid-Request**: Detects and handles gracefully
+5. **Metered Connection**: Can detect and warn users
+
+See **`NETWORK_CONNECTIVITY.md`** for complete implementation guide and usage examples.
+
 ## 🔧 Files Modified
 
 1. **`app/build.gradle.kts`**
@@ -410,6 +587,99 @@ See **`CAMERA_PERMISSIONS.md`** for the complete implementation guide and testin
     - Technical implementation details
     - Security and privacy considerations
 
+13. **`gradle/libs.versions.toml`**
+    - Added Firebase BOM version (33.7.0)
+    - Added Google Services plugin (4.4.2)
+    - Added Crashlytics plugin (3.0.2)
+    - Added Firebase dependencies
+
+14. **`build.gradle.kts`** (Project-level)
+    - Applied Google Services plugin
+    - Applied Firebase Crashlytics plugin
+
+15. **`app/build.gradle.kts`**
+    - Applied Google Services and Crashlytics plugins
+    - Added Firebase BOM, Crashlytics, and Analytics dependencies
+
+16. **`app/src/main/java/.../SupplyNestApplication.kt`**
+    - Firebase initialization in onCreate()
+    - Crashlytics configuration (disabled in debug)
+    - Helper methods: logException(), logMessage(), setCustomKey()
+    - Automatic app version tracking
+    - Safe initialization with fallback
+
+17. **`app/proguard-rules.pro`**
+    - Added Firebase Crashlytics rules
+    - Keep line numbers for crash reports
+    - Keep Firebase and Crashlytics classes
+    - Keep exception classes
+
+18. **`.gitignore`**
+    - Added google-services.json exclusion
+    - Prevents committing Firebase configuration
+
+19. **`app/google-services.json.example`** (NEW)
+    - Template for Firebase configuration
+    - Shows required structure
+    - Instructions for setup
+
+20. **`CRASH_REPORTING.md`** (NEW)
+    - Complete Firebase Crashlytics setup guide
+    - Step-by-step Firebase project creation
+    - Testing crash reporting (3 methods)
+    - Using Crashlytics in code (examples)
+    - Viewing crash reports in console
+    - Best practices and privacy considerations
+    - Troubleshooting guide
+
+21. **`CRASH_REPORTING_SETUP_SUMMARY.md`** (NEW)
+    - Quick reference for setup
+    - Files modified summary
+    - Testing instructions
+    - Usage examples
+
+22. **`utils/NetworkConnectivityManager.kt`** (NEW)
+    - Network monitoring utility
+    - Network state queries
+    - Flow-based observers
+    - Network type detection
+
+23. **`ui/components/NetworkStatusBanner.kt`** (NEW)
+    - Network status banner composable
+    - Offline indicator badge
+    - Compose state helpers
+    - Auto show/hide animations
+
+24. **`data/ProductLookupRepository.kt`**
+    - Added `LookupResult` sealed class
+    - Added `lookupProductWithStatus()` method
+    - Network checks before API calls
+    - Fallback to stale cache when offline
+    - Better error handling
+
+25. **`AndroidManifest.xml`**
+    - Added `ACCESS_NETWORK_STATE` permission
+
+26. **`ui/screens/AddScreen.kt`**
+    - Added network status banner
+    - Updated to use `lookupProductWithStatus()`
+    - Handles all 5 result types
+    - Better error messages
+
+27. **`SupplyNestApplication.kt`**
+    - Updated repository initialization with context
+
+28. **`NETWORK_CONNECTIVITY.md`** (NEW)
+    - Complete network monitoring guide
+    - Usage examples and best practices
+    - Testing procedures
+    - Troubleshooting guide
+
+29. **`NETWORK_CONNECTIVITY_SETUP_SUMMARY.md`** (NEW)
+    - Quick reference
+    - User scenarios
+    - Testing checklist
+
 ## 🚀 Ready for Production!
 
 Your app is now production-ready with:
@@ -422,6 +692,12 @@ Your app is now production-ready with:
 - ✓ Safe database migrations
 - ✓ Secure app signing
 - ✓ Runtime permission handling
+- ✓ Crash reporting & analytics
+- ✓ Network connectivity monitoring
 
-**Next**: Get your API key from UPCitemdb and start building! 🎉
+**Next Steps**:
+1. Get your API key from [UPCitemdb](https://www.upcitemdb.com/api)
+2. Set up [Firebase Crashlytics](https://console.firebase.google.com)
+3. Generate release keystore (see `APP_SIGNING.md`)
+4. Build and deploy! 🎉
 

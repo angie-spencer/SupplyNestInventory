@@ -1,15 +1,28 @@
 package com.example.supplynestinventory.data
 
+import android.content.Context
 import android.util.Log
 import com.example.supplynestinventory.BuildConfig
 import com.example.supplynestinventory.api.UpcItemDbClient
 import com.example.supplynestinventory.model.CachedBarcodeInfo
+import com.example.supplynestinventory.utils.NetworkConnectivityManager
 import com.google.gson.Gson
 import io.realm.kotlin.Realm
 import io.realm.kotlin.ext.query
 import kotlinx.coroutines.delay
 import retrofit2.HttpException
 import java.io.IOException
+
+/**
+ * Result of a product lookup operation
+ */
+sealed class LookupResult {
+    data class Success(val productInfo: ProductInfo) : LookupResult()
+    data class FromCache(val productInfo: ProductInfo) : LookupResult()
+    object NotFound : LookupResult()
+    object NoNetwork : LookupResult()
+    data class Error(val message: String, val exception: Exception? = null) : LookupResult()
+}
 
 data class ProductInfo(
     val name: String,
@@ -18,7 +31,10 @@ data class ProductInfo(
     val additionalInfo: String?
 )
 
-class ProductLookupRepository(private val realm: Realm) {
+class ProductLookupRepository(
+    private val realm: Realm,
+    private val context: Context
+) {
     private val TAG = "ProductLookupRepository"
     private val gson = Gson()
     
@@ -64,33 +80,70 @@ class ProductLookupRepository(private val realm: Realm) {
     
     /**
      * Lookup product by barcode with caching and retry logic
+     * Returns LookupResult with detailed status
      */
-    suspend fun lookupProduct(barcode: String): ProductInfo? {
+    suspend fun lookupProductWithStatus(barcode: String): LookupResult {
         // Step 1: Check cache first
         val cachedInfo = realm.query<CachedBarcodeInfo>("barcode == $0", barcode).first().find()
         if (cachedInfo != null && isCacheValid(cachedInfo)) {
             logDebug("Found valid cached data for barcode $barcode")
-            return ProductInfo(
+            val productInfo = ProductInfo(
                 name = cachedInfo.productName,
                 brand = cachedInfo.brand,
                 description = cachedInfo.description,
                 additionalInfo = cachedInfo.additionalInfo
             )
+            return LookupResult.FromCache(productInfo)
         }
         
         if (cachedInfo != null && !isCacheValid(cachedInfo)) {
-            logDebug("Cached data for barcode $barcode is stale, will refresh")
+            logDebug("Cached data for barcode $barcode is stale, will refresh if network available")
         }
 
-        // Step 2: Not in cache or stale, try API lookup with retry
-        logDebug("Barcode $barcode not in cache, calling API")
+        // Step 2: Check network connectivity before API call
+        if (!NetworkConnectivityManager.isNetworkAvailable(context)) {
+            logWarning("No network connection available for API lookup")
+            
+            // If we have stale cached data, return it with a note
+            if (cachedInfo != null) {
+                logDebug("Using stale cached data for barcode $barcode due to no network")
+                val productInfo = ProductInfo(
+                    name = cachedInfo.productName,
+                    brand = cachedInfo.brand,
+                    description = cachedInfo.description,
+                    additionalInfo = cachedInfo.additionalInfo
+                )
+                return LookupResult.FromCache(productInfo)
+            }
+            
+            return LookupResult.NoNetwork
+        }
+
+        // Step 3: Network available, try API lookup with retry
+        logDebug("Barcode $barcode not in cache or stale, calling API")
         return lookupWithRetry(barcode)
+    }
+    
+    /**
+     * Lookup product by barcode with caching and retry logic
+     * Legacy method for backward compatibility - returns ProductInfo or null
+     * 
+     * @deprecated Use lookupProductWithStatus() for detailed result information
+     */
+    suspend fun lookupProduct(barcode: String): ProductInfo? {
+        return when (val result = lookupProductWithStatus(barcode)) {
+            is LookupResult.Success -> result.productInfo
+            is LookupResult.FromCache -> result.productInfo
+            is LookupResult.NotFound -> null
+            is LookupResult.NoNetwork -> null
+            is LookupResult.Error -> null
+        }
     }
     
     /**
      * Perform API lookup with exponential backoff retry
      */
-    private suspend fun lookupWithRetry(barcode: String): ProductInfo? {
+    private suspend fun lookupWithRetry(barcode: String): LookupResult {
         var lastException: Exception? = null
         
         repeat(MAX_RETRIES) { attempt ->
@@ -100,7 +153,7 @@ class ProductLookupRepository(private val realm: Realm) {
                 // Check if we got valid results
                 if (response.items.isNullOrEmpty()) {
                     logDebug("API returned no items for barcode $barcode")
-                    return null
+                    return LookupResult.NotFound
                 }
 
                 val firstItem = response.items.first()
@@ -108,11 +161,12 @@ class ProductLookupRepository(private val realm: Realm) {
                 // Ensure we have at least a title
                 if (firstItem.title.isNullOrBlank()) {
                     logDebug("API returned item without title for barcode $barcode")
-                    return null
+                    return LookupResult.NotFound
                 }
 
                 // Extract and process the product data
-                return processAndCacheProduct(barcode, firstItem)
+                val productInfo = processAndCacheProduct(barcode, firstItem)
+                return LookupResult.Success(productInfo)
                 
             } catch (e: HttpException) {
                 lastException = e
@@ -120,7 +174,7 @@ class ProductLookupRepository(private val realm: Realm) {
                     404 -> {
                         // Product not found - don't retry
                         logDebug("Barcode $barcode not found in API (404)")
-                        return null
+                        return LookupResult.NotFound
                     }
                     429 -> {
                         // Rate limit - retry with backoff
@@ -134,7 +188,7 @@ class ProductLookupRepository(private val realm: Realm) {
                     401, 403 -> {
                         // Authentication error - don't retry
                         logError("API authentication failed (${e.code()}). Check your API key.", e)
-                        return null
+                        return LookupResult.Error("API authentication failed. Check your API key.", e)
                     }
                     500, 502, 503, 504 -> {
                         // Server error - retry
@@ -146,12 +200,17 @@ class ProductLookupRepository(private val realm: Realm) {
                     }
                     else -> {
                         logError("HTTP error ${e.code()} for barcode $barcode", e)
-                        return null
+                        return LookupResult.Error("HTTP error ${e.code()}", e)
                     }
                 }
             } catch (e: IOException) {
                 lastException = e
-                // Network error - retry
+                // Network error - check if network is still available
+                if (!NetworkConnectivityManager.isNetworkAvailable(context)) {
+                    logWarning("Network became unavailable during API call")
+                    return LookupResult.NoNetwork
+                }
+                // Network available but connection failed - retry
                 logWarning("Network error for barcode $barcode, attempt ${attempt + 1}/$MAX_RETRIES")
                 if (attempt < MAX_RETRIES - 1) {
                     val delayMs = INITIAL_RETRY_DELAY_MS * (1 shl attempt)
@@ -160,13 +219,16 @@ class ProductLookupRepository(private val realm: Realm) {
             } catch (e: Exception) {
                 lastException = e
                 logError("Unexpected error looking up barcode $barcode", e)
-                return null
+                return LookupResult.Error("Unexpected error: ${e.message}", e)
             }
         }
         
         // All retries exhausted
         logError("Failed to lookup barcode $barcode after $MAX_RETRIES attempts", lastException)
-        return null
+        return LookupResult.Error(
+            "Failed after $MAX_RETRIES attempts",
+            lastException as? Exception
+        )
     }
     
     /**

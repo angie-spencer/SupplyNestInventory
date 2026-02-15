@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -28,8 +29,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.supplynestinventory.SupplyNestApplication
+import com.example.supplynestinventory.data.LookupResult
 import com.example.supplynestinventory.model.InventoryItem
 import com.example.supplynestinventory.ui.components.BarcodeScanner
+import com.example.supplynestinventory.ui.components.NetworkStatusBanner
 import com.example.supplynestinventory.ui.components.SupplyNestBottomNavigation
 import com.example.supplynestinventory.ui.components.SupplyNestHeader
 import com.example.supplynestinventory.ui.theme.DarkGrey
@@ -130,6 +133,7 @@ fun AddScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
     var existingItemId by remember { mutableStateOf(itemId) }
+    var showCancelDialog by remember { mutableStateOf(false) }
     
     val categories = listOf("Yarn", "Hooks", "Needles", "Stitch Markers")
     val yarnWeights = listOf("Lace", "Fingering", "Sport", "DK", "Worsted", "Aran", "Bulky", "Super Bulky")
@@ -139,6 +143,46 @@ fun AddScreen(
     // Determine which fields to show based on category
     val isYarn = category == "Yarn"
     val isHookOrNeedle = category == "Hooks" || category == "Needles"
+    
+    // Check if form has any data entered
+    val hasFormData = name.isNotBlank() || 
+                      barcode.isNotBlank() || 
+                      brand.isNotBlank() || 
+                      notes.isNotBlank() ||
+                      selectedColors.isNotEmpty()
+    
+    // Handle cancel with confirmation if data entered
+    fun handleCancel() {
+        if (hasFormData && existingItemId == null) {
+            showCancelDialog = true
+        } else {
+            onNavigate("home")
+        }
+    }
+    
+    // Helper function to reset form for new item
+    fun resetFormForNewItem() {
+        name = ""
+        category = "Yarn"
+        colorName = ""
+        selectedColors = setOf()
+        size = ""
+        quantity = "1"
+        brand = ""
+        weight = ""
+        fiber = ""
+        yardage = ""
+        dyeLot = ""
+        location = ""
+        notes = ""
+        purchasePrice = ""
+        material = ""
+        additionalInfo = null
+        dateAdded = System.currentTimeMillis()
+        existingItemId = null
+        currentStock = 0
+        quantityAdjustment = ""
+    }
     
     // Load item if editing
     LaunchedEffect(itemId) {
@@ -207,59 +251,84 @@ fun AddScreen(
                 } else {
                     // Step 2: Not in inventory, try API lookup
                     infoMessage = "Looking up product..."
-                    val productInfo = productLookupRepository.lookupProduct(scannedBarcode)
+                    val lookupResult = productLookupRepository.lookupProductWithStatus(scannedBarcode)
                     
-                    if (productInfo != null) {
-                        // Auto-fill with API data
-                        name = productInfo.name
-                        brand = productInfo.brand
-                        notes = productInfo.description ?: ""
-                        additionalInfo = productInfo.additionalInfo
-                        // Reset other fields
-                        category = "Yarn"
-                        colorName = ""
-                        selectedColors = setOf()
-                        size = ""
-                        quantity = "1"
-                        weight = ""
-                        fiber = ""
-                        yardage = ""
-                        dyeLot = ""
-                        location = ""
-                        purchasePrice = ""
-                        material = ""
-                        dateAdded = System.currentTimeMillis()
-                        existingItemId = null
-                        currentStock = 0
-                        quantityAdjustment = ""
-                        infoMessage = "Product info loaded! Please complete remaining details."
-                    } else {
-                        // Clear form for new item (keep barcode)
-                        name = ""
-                        category = "Yarn"
-                        colorName = ""
-                        selectedColors = setOf()
-                        size = ""
-                        quantity = "1"
-                        brand = ""
-                        weight = ""
-                        fiber = ""
-                        yardage = ""
-                        dyeLot = ""
-                        location = ""
-                        notes = ""
-                        purchasePrice = ""
-                        material = ""
-                        additionalInfo = null
-                        dateAdded = System.currentTimeMillis()
-                        existingItemId = null
-                        currentStock = 0
-                        quantityAdjustment = ""
-                        infoMessage = "Product not found. Please enter details manually."
+                    when (lookupResult) {
+                        is LookupResult.Success -> {
+                            // Auto-fill with fresh API data
+                            name = lookupResult.productInfo.name
+                            brand = lookupResult.productInfo.brand
+                            notes = lookupResult.productInfo.description ?: ""
+                            additionalInfo = lookupResult.productInfo.additionalInfo
+                            // Reset other fields
+                            category = "Yarn"
+                            colorName = ""
+                            selectedColors = setOf()
+                            size = ""
+                            quantity = "1"
+                            weight = ""
+                            fiber = ""
+                            yardage = ""
+                            dyeLot = ""
+                            location = ""
+                            purchasePrice = ""
+                            material = ""
+                            dateAdded = System.currentTimeMillis()
+                            existingItemId = null
+                            currentStock = 0
+                            quantityAdjustment = ""
+                            infoMessage = "Product info loaded from API! Please complete remaining details."
+                        }
+                        
+                        is LookupResult.FromCache -> {
+                            // Auto-fill with cached data
+                            name = lookupResult.productInfo.name
+                            brand = lookupResult.productInfo.brand
+                            notes = lookupResult.productInfo.description ?: ""
+                            additionalInfo = lookupResult.productInfo.additionalInfo
+                            // Reset other fields
+                            category = "Yarn"
+                            colorName = ""
+                            selectedColors = setOf()
+                            size = ""
+                            quantity = "1"
+                            weight = ""
+                            fiber = ""
+                            yardage = ""
+                            dyeLot = ""
+                            location = ""
+                            purchasePrice = ""
+                            material = ""
+                            dateAdded = System.currentTimeMillis()
+                            existingItemId = null
+                            currentStock = 0
+                            quantityAdjustment = ""
+                            infoMessage = "Product info loaded from cache! Please complete remaining details."
+                        }
+                        
+                        is LookupResult.NotFound -> {
+                            // Clear form for new item (keep barcode)
+                            resetFormForNewItem()
+                            infoMessage = "Product not found in database. Please enter details manually."
+                        }
+                        
+                        is LookupResult.NoNetwork -> {
+                            // Clear form for new item (keep barcode)
+                            resetFormForNewItem()
+                            errorMessage = "No internet connection. Product lookup unavailable. Enter details manually."
+                        }
+                        
+                        is LookupResult.Error -> {
+                            // Clear form for new item (keep barcode)
+                            resetFormForNewItem()
+                            errorMessage = lookupResult.message
+                        }
                     }
                 }
             } catch (e: Exception) {
-                errorMessage = "Network error. Check connection and try again."
+                errorMessage = "Error: ${e.message ?: "Unknown error occurred"}"
+                // Log to Crashlytics
+                SupplyNestApplication.logException(e, "Barcode lookup error: $scannedBarcode")
             } finally {
                 isSearchingBarcode = false
             }
@@ -290,18 +359,69 @@ fun AddScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .padding(horizontal = 16.dp)
-                    .verticalScroll(rememberScrollState())
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                // Network status banner
+                NetworkStatusBanner()
                 
-                Text(
-                    text = if (existingItemId != null) "Edit Item" else "Add New Item",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = DarkGrey,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                
+                // Title bar with cancel button
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (existingItemId != null) "Edit Item" else "Add New Item",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = DarkGrey
+                    )
+                    
+                    IconButton(
+                        onClick = { handleCancel() }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Cancel and return",
+                            tint = DarkGrey
+                        )
+                    }
+                }
+                
+                // Cancel confirmation dialog
+                if (showCancelDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showCancelDialog = false },
+                        title = { Text("Discard changes?") },
+                        text = { Text("You have unsaved changes. Are you sure you want to discard them?") },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    showCancelDialog = false
+                                    onNavigate("home")
+                                }
+                            ) {
+                                Text("Discard", color = MaterialTheme.colorScheme.error)
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { showCancelDialog = false }
+                            ) {
+                                Text("Keep Editing")
+                            }
+                        }
+                    )
+                }
                 
                 // Barcode Entry Card
                 Card(
@@ -1025,8 +1145,31 @@ fun AddScreen(
                     )
                 }
                 
-                // Save button
-                Button(
+                // Action Buttons
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Cancel Button
+                    OutlinedButton(
+                        onClick = { handleCancel() },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        enabled = !isLoading
+                    ) {
+                        Text(
+                            text = "Cancel",
+                            fontSize = 16.sp
+                        )
+                    }
+                    
+                    // Save button
+                    Button(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        enabled = !isLoading && !isSearchingBarcode,
                     onClick = {
                         // Calculate final quantity
                         val finalQty = if (existingItemId != null) {
@@ -1096,11 +1239,7 @@ fun AddScreen(
                                 isLoading = false
                             }
                         }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    enabled = !isLoading && !isSearchingBarcode
+                    }
                 ) {
                     if (isLoading) {
                         CircularProgressIndicator(
@@ -1114,8 +1253,10 @@ fun AddScreen(
                         )
                     }
                 }
+                }
                 
                 Spacer(modifier = Modifier.height(24.dp))
+                }
             }
         }
     }

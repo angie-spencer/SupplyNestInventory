@@ -163,3 +163,36 @@
 
 # Keep BuildConfig to ensure API keys are accessible
 -keep class com.example.supplynestinventory.BuildConfig { *; }
+
+# ========================================
+# Firebase Crashlytics
+# ========================================
+
+# Keep line numbers and source file names for better crash reports
+-keepattributes SourceFile,LineNumberTable
+
+# Keep custom exception classes for crash reporting
+-keep public class * extends java.lang.Exception
+
+# Keep Firebase classes
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**
+
+# Keep Crashlytics
+-keep class com.google.firebase.crashlytics.** { *; }
+-dontwarn com.google.firebase.crashlytics.**
+
+# If using Firebase Analytics with Crashlytics
+-keep class com.google.firebase.analytics.** { *; }
+-dontwarn com.google.firebase.analytics.**
+
+# Keep crash reporting attributes
+-keepattributes *Annotation*
+-keepattributes EnclosingMethod
+-keepattributes InnerClasses
+
+# Keep custom keys and user attributes
+-keepclassmembers class com.example.supplynestinventory.** {
+    public void set*(...);
+    public ** get*();
+}
