@@ -198,6 +198,7 @@ Monitor your UPCitemdb dashboard:
 - **Setup Guide**: See `API_SETUP.md`
 - **App Signing**: See `APP_SIGNING.md`
 - **Database Migrations**: See `DATABASE_MIGRATIONS.md`
+- **Camera Permissions**: See `CAMERA_PERMISSIONS.md`
 - **API Docs**: https://www.upcitemdb.com/api/docs
 - **ProGuard Rules**: See `app/proguard-rules.pro`
 - **Build Config**: See `app/build.gradle.kts`
@@ -269,6 +270,66 @@ signingConfigs {
 
 See **`APP_SIGNING.md`** for the complete keystore setup guide.
 
+## ✅ Critical Production Fix: Runtime Camera Permissions
+
+**Date**: 2026-02-12  
+**Status**: ✅ COMPLETED
+
+### The Problem
+The app had basic camera permission handling but lacked production-grade features:
+- ❌ No handling of "Don't ask again" scenario
+- ❌ Users stuck if they permanently denied permission
+- ❌ No deeplink to app settings
+- ❌ Minimal user guidance
+- ❌ Poor error state handling
+
+### The Solution
+Implemented comprehensive runtime permission handling that:
+- ✅ Detects three permission states (Granted, Denied, Permanently Denied)
+- ✅ Uses `shouldShowRequestPermissionRationale` for smart detection
+- ✅ Provides direct deeplink to app settings
+- ✅ Shows clear rationale before requesting permission
+- ✅ Offers step-by-step instructions for enabling
+- ✅ Beautiful Material 3 UI matching app design
+- ✅ Graceful cancellation at any state
+
+**Permission State Detection**:
+```kotlin
+enum class PermissionState {
+    GRANTED,           // Camera access ready
+    DENIED,            // Can request again
+    PERMANENTLY_DENIED // Need settings
+}
+
+// Smart detection
+val canShowRationale = ActivityCompat.shouldShowRequestPermissionRationale(
+    activity,
+    Manifest.permission.CAMERA
+)
+```
+
+**Settings Deeplink**:
+```kotlin
+Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+    data = Uri.fromParts("package", context.packageName, null)
+}
+```
+
+### Benefits
+- **Better UX**: Clear explanation of why camera is needed
+- **No Dead Ends**: Always provides next steps for users
+- **Professional**: Material 3 design with proper accessibility
+- **Production Ready**: Handles all Android permission edge cases
+- **User Friendly**: Step-by-step instructions, large touch targets
+
+### User Experience Flow
+1. **First-time**: Auto-requests permission on camera access
+2. **Denied**: Shows rationale with "Grant Permission" button
+3. **Permanently Denied**: Shows "Open Settings" with instructions
+4. **Granted**: Camera preview with scanning guide
+
+See **`CAMERA_PERMISSIONS.md`** for the complete implementation guide and testing scenarios.
+
 ## 🔧 Files Modified
 
 1. **`app/build.gradle.kts`**
@@ -334,6 +395,21 @@ See **`APP_SIGNING.md`** for the complete keystore setup guide.
     - Testing strategies
     - Best practices and troubleshooting
 
+11. **`app/src/main/java/com/example/supplynestinventory/ui/components/BarcodeScanner.kt`**
+    - Added three-state permission system
+    - Implemented permanent denial detection
+    - Added settings deeplink functionality
+    - Enhanced UI with Material 3 design
+    - Added scanning guide overlay
+    - Clear rationale and instructions
+
+12. **`CAMERA_PERMISSIONS.md`** (NEW)
+    - Complete permission handling guide
+    - User experience flow documentation
+    - Testing scenarios and procedures
+    - Technical implementation details
+    - Security and privacy considerations
+
 ## 🚀 Ready for Production!
 
 Your app is now production-ready with:
@@ -343,6 +419,9 @@ Your app is now production-ready with:
 - ✓ Production-grade security
 - ✓ Optimized performance
 - ✓ Comprehensive documentation
+- ✓ Safe database migrations
+- ✓ Secure app signing
+- ✓ Runtime permission handling
 
 **Next**: Get your API key from UPCitemdb and start building! 🎉
 

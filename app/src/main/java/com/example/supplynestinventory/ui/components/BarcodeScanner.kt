@@ -1,7 +1,10 @@
 package com.example.supplynestinventory.ui.components
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -11,14 +14,18 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -28,6 +35,15 @@ import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
+/**
+ * Permission states for camera access
+ */
+private enum class PermissionState {
+    GRANTED,           // Permission is granted
+    DENIED,            // Permission denied, can still ask
+    PERMANENTLY_DENIED // User selected "Don't ask again"
+}
+
 @Composable
 fun BarcodeScanner(
     onBarcodeScanned: (String) -> Unit,
@@ -35,27 +51,56 @@ fun BarcodeScanner(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var hasPermission by remember { mutableStateOf(false) }
-    var permissionRequested by remember { mutableStateOf(false) }
+    var permissionState by remember { mutableStateOf(PermissionState.DENIED) }
+    var shouldShowRationale by remember { mutableStateOf(false) }
     
-    val launcher = rememberLauncherForActivityResult(
+    // Permission launcher
+    val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
-        hasPermission = isGranted
-        permissionRequested = true
+        if (isGranted) {
+            permissionState = PermissionState.GRANTED
+        } else {
+            // Check if we can still show rationale (means not permanently denied)
+            val activity = context as? android.app.Activity
+            val canShowRationale = activity?.let {
+                ActivityCompat.shouldShowRequestPermissionRationale(
+                    it,
+                    Manifest.permission.CAMERA
+                )
+            } ?: false
+            
+            permissionState = if (canShowRationale) {
+                PermissionState.DENIED
+            } else {
+                PermissionState.PERMANENTLY_DENIED
+            }
+        }
     }
     
+    // Check initial permission state
     LaunchedEffect(Unit) {
-        val permission = ContextCompat.checkSelfPermission(
+        val currentPermission = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.CAMERA
-        ) == PackageManager.PERMISSION_GRANTED
+        )
         
-        if (permission) {
-            hasPermission = true
-        } else if (!permissionRequested) {
-            launcher.launch(Manifest.permission.CAMERA)
+        if (currentPermission == PackageManager.PERMISSION_GRANTED) {
+            permissionState = PermissionState.GRANTED
+        } else {
+            // Check if we should show rationale
+            val activity = context as? android.app.Activity
+            shouldShowRationale = activity?.let {
+                ActivityCompat.shouldShowRequestPermissionRationale(
+                    it,
+                    Manifest.permission.CAMERA
+                )
+            } ?: false
+            
+            // Auto-request on first open if no rationale needed yet
+            if (!shouldShowRationale) {
+                permissionLauncher.launch(Manifest.permission.CAMERA)
+            }
         }
     }
     
@@ -63,63 +108,212 @@ fun BarcodeScanner(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
     ) {
-        if (hasPermission) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                CameraPreview(
+        when (permissionState) {
+            PermissionState.GRANTED -> {
+                // Show camera preview
+                CameraPreviewWithOverlay(
                     onBarcodeScanned = onBarcodeScanned,
-                    modifier = Modifier.fillMaxSize()
+                    onDismiss = onDismiss
                 )
-                
-                // Close button
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(16.dp)
+            }
+            
+            PermissionState.DENIED -> {
+                // Show rationale and request button
+                PermissionDeniedContent(
+                    onRequestPermission = {
+                        permissionLauncher.launch(Manifest.permission.CAMERA)
+                    },
+                    onDismiss = onDismiss,
+                    isPermanent = false
+                )
+            }
+            
+            PermissionState.PERMANENTLY_DENIED -> {
+                // Show settings deeplink
+                PermissionDeniedContent(
+                    onRequestPermission = {
+                        // Open app settings
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        context.startActivity(intent)
+                    },
+                    onDismiss = onDismiss,
+                    isPermanent = true
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CameraPreviewWithOverlay(
+    onBarcodeScanned: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        CameraPreview(
+            onBarcodeScanned = onBarcodeScanned,
+            modifier = Modifier.fillMaxSize()
+        )
+        
+        // Close button
+        IconButton(
+            onClick = onDismiss,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(16.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Close scanner",
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        
+        // Scanning guide overlay
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Scanning frame
+            Box(
+                modifier = Modifier.size(250.dp, 250.dp)
+            ) {
+                Card(
+                    modifier = Modifier.fillMaxSize(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+                    ),
+                    shape = MaterialTheme.shapes.medium
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                
-                // Scanning overlay
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(250.dp, 250.dp)
-                ) {
-                    Card(
-                        modifier = Modifier.fillMaxSize(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f)
-                        ),
-                        shape = MaterialTheme.shapes.medium
-                    ) {
-                        // Transparent center with border
-                    }
+                    // Transparent center with border
                 }
             }
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+            
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            // Instruction text
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f)
+                )
             ) {
                 Text(
-                    text = "Camera permission is required to scan barcodes",
-                    style = MaterialTheme.typography.bodyLarge
+                    text = "Position barcode within frame",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = { launcher.launch(Manifest.permission.CAMERA) }) {
-                    Text("Grant Permission")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PermissionDeniedContent(
+    onRequestPermission: () -> Unit,
+    onDismiss: () -> Unit,
+    isPermanent: Boolean
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        // Icon
+        Icon(
+            imageVector = if (isPermanent) Icons.Default.Settings else Icons.Default.CameraAlt,
+            contentDescription = null,
+            modifier = Modifier.size(72.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        // Title
+        Text(
+            text = if (isPermanent) {
+                "Camera Permission Required"
+            } else {
+                "Allow Camera Access"
+            },
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center
+        )
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        // Description
+        Text(
+            text = if (isPermanent) {
+                "Camera permission was denied. To scan barcodes, please enable camera access in your device settings."
+            } else {
+                "SupplyNest Inventory needs camera access to scan barcodes on your craft supplies. This helps you quickly add items to your inventory."
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        
+        Spacer(modifier = Modifier.height(32.dp))
+        
+        // Action button
+        Button(
+            onClick = onRequestPermission,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(
+                imageVector = if (isPermanent) Icons.Default.Settings else Icons.Default.CameraAlt,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (isPermanent) {
+                    "Open Settings"
+                } else {
+                    "Grant Camera Permission"
                 }
-                Spacer(modifier = Modifier.height(16.dp))
-                TextButton(onClick = onDismiss) {
-                    Text("Cancel")
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(12.dp))
+        
+        // Cancel button
+        TextButton(
+            onClick = onDismiss,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Cancel")
+        }
+        
+        // Additional help text for permanent denial
+        if (isPermanent) {
+            Spacer(modifier = Modifier.height(24.dp))
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = "How to enable:",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "1. Tap 'Open Settings'\n2. Go to Permissions\n3. Enable Camera",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
                 }
             }
         }

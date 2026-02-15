@@ -12,6 +12,7 @@ A modern, feature-rich Android inventory management app for craft supplies and y
 
 ### 📸 Barcode Scanning
 - Built-in barcode scanner using ML Kit
+- Production-ready runtime permission handling
 - Manual barcode entry with search
 - Automatic product lookup via UPCitemdb API
 - Smart auto-fill from API responses
@@ -102,6 +103,7 @@ A modern, feature-rich Android inventory management app for craft supplies and y
 - **[API_SETUP.md](API_SETUP.md)** - Complete UPCitemdb API setup guide
 - **[APP_SIGNING.md](APP_SIGNING.md)** - App signing and keystore setup guide
 - **[DATABASE_MIGRATIONS.md](DATABASE_MIGRATIONS.md)** - Database schema migration guide
+- **[CAMERA_PERMISSIONS.md](CAMERA_PERMISSIONS.md)** - Runtime camera permission handling guide
 - **[local.properties.example](local.properties.example)** - Configuration template
 
 ## 🏛️ Architecture
