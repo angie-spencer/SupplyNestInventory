@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -29,6 +30,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.camera.core.ExperimentalGetImage
+import com.example.supplynestinventory.BuildConfig
+import com.example.supplynestinventory.SupplyNestApplication
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
@@ -400,7 +403,12 @@ fun CameraPreview(
                 imageAnalysis
             )
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Log the error for debugging
+            if (BuildConfig.ENABLE_LOGGING) {
+                Log.e("BarcodeScanner", "Failed to bind camera lifecycle", e)
+            }
+            // Report to Crashlytics for production monitoring
+            SupplyNestApplication.logException(e, "Camera binding failed in BarcodeScanner")
         }
     }
     

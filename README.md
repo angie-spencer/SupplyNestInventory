@@ -111,11 +111,11 @@ A modern, feature-rich Android inventory management app for craft supplies and y
    
    See **[API_SETUP.md](API_SETUP.md)** for detailed instructions.
 
-3. **Configure Firebase Crashlytics** (Optional - currently disabled)
-   - ⚠️ **Note**: Firebase is temporarily disabled to allow building without `google-services.json`
-   - The app works fully without Firebase (crash reporting disabled only)
-   - To enable: See **[FIREBASE_SETUP_NEEDED.md](FIREBASE_SETUP_NEEDED.md)** for quick setup
-   - Or see **[CRASH_REPORTING.md](CRASH_REPORTING.md)** for detailed instructions
+3. **Firebase Crashlytics** (✅ Enabled)
+   - Firebase is configured and crash reporting is active
+   - Crashlytics automatically disabled in debug builds
+   - Enabled in release builds for production monitoring
+   - See **[CRASH_REPORTING.md](CRASH_REPORTING.md)** for usage guide
 
 4. **Build and Run**
    ```bash

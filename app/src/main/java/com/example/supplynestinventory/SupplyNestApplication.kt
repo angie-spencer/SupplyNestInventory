@@ -5,10 +5,8 @@ import android.util.Log
 import com.example.supplynestinventory.data.InventoryRepository
 import com.example.supplynestinventory.data.ProductLookupRepository
 import com.example.supplynestinventory.data.RealmDatabase
-
-// Firebase imports - commented out until google-services.json is added
-// import com.google.firebase.FirebaseApp
-// import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.FirebaseApp
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 class SupplyNestApplication : Application() {
     
@@ -24,78 +22,76 @@ class SupplyNestApplication : Application() {
         /**
          * Log a non-fatal exception to Crashlytics
          * Use this for caught exceptions that shouldn't crash the app but should be tracked
-         * Note: Crashlytics temporarily disabled until google-services.json is added
          */
         fun logException(throwable: Throwable, message: String? = null) {
             if (BuildConfig.ENABLE_LOGGING) {
                 Log.e(TAG, message ?: "Non-fatal exception", throwable)
             }
-            // Crashlytics disabled - uncomment when google-services.json is added
-            // try {
-            //     message?.let { FirebaseCrashlytics.getInstance().log(it) }
-            //     FirebaseCrashlytics.getInstance().recordException(throwable)
-            // } catch (e: Exception) {
-            //     if (BuildConfig.ENABLE_LOGGING) {
-            //         Log.w(TAG, "Failed to log exception to Crashlytics", e)
-            //     }
-            // }
+            try {
+                message?.let { FirebaseCrashlytics.getInstance().log(it) }
+                FirebaseCrashlytics.getInstance().recordException(throwable)
+            } catch (e: Exception) {
+                if (BuildConfig.ENABLE_LOGGING) {
+                    Log.w(TAG, "Failed to log exception to Crashlytics", e)
+                }
+            }
         }
         
         /**
          * Log a custom message to Crashlytics
          * This will appear in crash reports to help with debugging
-         * Note: Crashlytics temporarily disabled until google-services.json is added
          */
         fun logMessage(message: String) {
             if (BuildConfig.ENABLE_LOGGING) {
                 Log.d(TAG, message)
             }
-            // Crashlytics disabled - uncomment when google-services.json is added
-            // try {
-            //     FirebaseCrashlytics.getInstance().log(message)
-            // } catch (e: Exception) {
-            //     // Crashlytics not initialized, ignore
-            // }
+            try {
+                FirebaseCrashlytics.getInstance().log(message)
+            } catch (e: Exception) {
+                if (BuildConfig.ENABLE_LOGGING) {
+                    Log.v(TAG, "Crashlytics unavailable, message not logged to remote: $message", e)
+                }
+            }
         }
         
         /**
          * Set a custom key-value pair for crash reports
          * Useful for tracking app state at time of crash
-         * Note: Crashlytics temporarily disabled until google-services.json is added
          */
         fun setCustomKey(key: String, value: String) {
-            // Crashlytics disabled - uncomment when google-services.json is added
-            // try {
-            //     FirebaseCrashlytics.getInstance().setCustomKey(key, value)
-            // } catch (e: Exception) {
-            //     // Crashlytics not initialized, ignore
-            // }
+            try {
+                FirebaseCrashlytics.getInstance().setCustomKey(key, value)
+            } catch (e: Exception) {
+                if (BuildConfig.ENABLE_LOGGING) {
+                    Log.v(TAG, "Crashlytics unavailable, custom key not set: $key=$value", e)
+                }
+            }
         }
         
         /**
          * Set a custom key-value pair (boolean) for crash reports
-         * Note: Crashlytics temporarily disabled until google-services.json is added
          */
         fun setCustomKey(key: String, value: Boolean) {
-            // Crashlytics disabled - uncomment when google-services.json is added
-            // try {
-            //     FirebaseCrashlytics.getInstance().setCustomKey(key, value)
-            // } catch (e: Exception) {
-            //     // Crashlytics not initialized, ignore
-            // }
+            try {
+                FirebaseCrashlytics.getInstance().setCustomKey(key, value)
+            } catch (e: Exception) {
+                if (BuildConfig.ENABLE_LOGGING) {
+                    Log.v(TAG, "Crashlytics unavailable, custom key not set: $key=$value", e)
+                }
+            }
         }
         
         /**
          * Set a custom key-value pair (int) for crash reports
-         * Note: Crashlytics temporarily disabled until google-services.json is added
          */
         fun setCustomKey(key: String, value: Int) {
-            // Crashlytics disabled - uncomment when google-services.json is added
-            // try {
-            //     FirebaseCrashlytics.getInstance().setCustomKey(key, value)
-            // } catch (e: Exception) {
-            //     // Crashlytics not initialized, ignore
-            // }
+            try {
+                FirebaseCrashlytics.getInstance().setCustomKey(key, value)
+            } catch (e: Exception) {
+                if (BuildConfig.ENABLE_LOGGING) {
+                    Log.v(TAG, "Crashlytics unavailable, custom key not set: $key=$value", e)
+                }
+            }
         }
     }
     
@@ -103,9 +99,6 @@ class SupplyNestApplication : Application() {
         super.onCreate()
         instance = this
         
-        // Firebase initialization temporarily disabled until google-services.json is added
-        // Uncomment the block below when you add google-services.json
-        /*
         // Initialize Firebase
         try {
             FirebaseApp.initializeApp(this)
@@ -132,11 +125,6 @@ class SupplyNestApplication : Application() {
                 Log.w(TAG, "Failed to initialize Firebase Crashlytics", e)
                 Log.w(TAG, "Crash reporting will not be available. See CRASH_REPORTING.md for setup.")
             }
-        }
-        */
-        
-        if (BuildConfig.ENABLE_LOGGING) {
-            Log.d(TAG, "Firebase Crashlytics temporarily disabled. Add google-services.json to enable.")
         }
         
         // Initialize Realm Database

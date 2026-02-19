@@ -1059,6 +1059,11 @@ fun AddScreen(
                             val type = object : com.google.gson.reflect.TypeToken<Map<String, Any>>() {}.type
                             com.google.gson.Gson().fromJson<Map<String, Any>>(jsonString, type)
                         } catch (e: Exception) {
+                            // Log JSON parsing failure for debugging
+                            SupplyNestApplication.logException(
+                                e,
+                                "Failed to parse additional info JSON for item (length: ${jsonString.length})"
+                            )
                             null
                         }
                     }
@@ -1235,6 +1240,11 @@ fun AddScreen(
                                 onNavigate("inventory")
                             } catch (e: Exception) {
                                 errorMessage = "Error saving item: ${e.message}"
+                                // Log to Crashlytics for monitoring
+                                SupplyNestApplication.logException(
+                                    e,
+                                    "Failed to save inventory item: ${if (existingItemId != null) "update" else "insert"}"
+                                )
                             } finally {
                                 isLoading = false
                             }
