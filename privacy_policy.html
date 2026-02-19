@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - SupplyNest Inventory</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c7873;
+            border-bottom: 3px solid #2c7873;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2c7873;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #444;
+            margin-top: 20px;
+        }
+        .summary {
+            background-color: #e8f4f3;
+            border-left: 4px solid #2c7873;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .summary h2 {
+            margin-top: 0;
+        }
+        .last-updated {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+        ul {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+        li {
+            margin: 8px 0;
+        }
+        a {
+            color: #2c7873;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .contact {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+        strong {
+            color: #2c7873;
+        }
+        .checkmark {
+            color: #2c7873;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Privacy Policy for SupplyNest Inventory</h1>
+        <p class="last-updated"><strong>Last Updated:</strong> February 19, 2026</p>
+
+        <h2>Introduction</h2>
+        <p>SupplyNest Inventory ("we", "our", or "the app") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information when you use our mobile application.</p>
+        <p>By using SupplyNest Inventory, you agree to the collection and use of information in accordance with this policy.</p>
+
+        <div class="summary">
+            <h2>Summary (TL;DR)</h2>
+            <p><span class="checkmark">✓</span> <strong>Your inventory data stays on YOUR device only</strong> - we never see it</p>
+            <p><span class="checkmark">✓</span> <strong>Camera is only used for barcode scanning</strong> - images are not saved</p>
+            <p><span class="checkmark">✓</span> <strong>Barcode lookups</strong> - we send barcode numbers (not your data) to a public product database</p>
+            <p><span class="checkmark">✓</span> <strong>Anonymous crash reports</strong> - help us fix bugs, no personal data included</p>
+            <p><span class="checkmark">✓</span> <strong>No ads, no tracking, no selling your data</strong></p>
+            <p><span class="checkmark">✓</span> <strong>No account required, no email collection</strong></p>
+            <p style="margin-top: 15px;"><em>We built this app to help you manage your craft supplies privately and securely. Your inventory is yours alone.</em></p>
+        </div>
+
+        <h2>Information We Collect</h2>
+
+        <h3>1. Personal Inventory Data</h3>
+        <ul>
+            <li><strong>What We Collect:</strong> Product names, categories, colors, sizes, quantities, brands, purchase prices, barcodes, storage locations, and notes you enter into the app</li>
+            <li><strong>How We Collect It:</strong> Directly from you when you manually enter information or scan barcodes</li>
+            <li><strong>Storage:</strong> All inventory data is stored <strong>locally on your device only</strong> using Realm database. We do not upload, sync, or store your inventory data on any external servers.</li>
+        </ul>
+
+        <h3>2. Camera Access</h3>
+        <ul>
+            <li><strong>What We Use:</strong> Your device's camera to scan product barcodes</li>
+            <li><strong>How We Use It:</strong> Barcode scanning is performed locally on your device using Google ML Kit</li>
+            <li><strong>Storage:</strong> Camera images are processed in real-time and are <strong>not saved or transmitted</strong> anywhere</li>
+            <li><strong>Permission:</strong> You must grant camera permission to use the barcode scanning feature. You can revoke this permission at any time through your device settings.</li>
+        </ul>
+
+        <h3>3. Network Information</h3>
+        <ul>
+            <li><strong>What We Collect:</strong> Network connectivity status (online/offline, connection type)</li>
+            <li><strong>How We Use It:</strong> To determine whether to make API calls for product lookups and to display network status to you</li>
+            <li><strong>Storage:</strong> Network status is checked in real-time and is not stored</li>
+        </ul>
+
+        <h3>4. Crash and Analytics Data (via Firebase)</h3>
+        <p>When crashes or errors occur, we automatically collect:</p>
+        <ul>
+            <li>Device model and operating system version</li>
+            <li>App version and build information</li>
+            <li>Crash logs and stack traces</li>
+            <li>Custom diagnostic information (e.g., which feature was being used)</li>
+            <li>Anonymous usage statistics</li>
+        </ul>
+        <p><strong>Note:</strong> This data is collected <strong>only in release builds</strong> (not during development/testing). All data is anonymized and cannot be used to identify you personally.</p>
+
+        <h3>5. Product Information from Third-Party APIs</h3>
+        <ul>
+            <li><strong>What We Request:</strong> When you scan a barcode not in your inventory, we may query the UPCitemdb API to retrieve product information</li>
+            <li><strong>What We Send:</strong> Only the barcode number (UPC/EAN)</li>
+            <li><strong>What We Receive:</strong> Product name, brand, description, and other publicly available product details</li>
+            <li><strong>Caching:</strong> Retrieved product information is cached locally on your device to avoid repeated API calls</li>
+        </ul>
+
+        <h2>How We Use Your Information</h2>
+        <p>We use the collected information for the following purposes:</p>
+        <ol>
+            <li><strong>Core Functionality:</strong> To provide inventory management features (add, edit, delete, search, categorize items)</li>
+            <li><strong>Barcode Scanning:</strong> To identify products and auto-fill product information</li>
+            <li><strong>Product Lookups:</strong> To retrieve product details from public databases when available</li>
+            <li><strong>Improve App Quality:</strong> To identify and fix crashes, bugs, and performance issues</li>
+            <li><strong>Enhance User Experience:</strong> To understand how features are used and improve the app</li>
+        </ol>
+
+        <h2>Data Storage and Security</h2>
+
+        <h3>Local Storage</h3>
+        <ul>
+            <li>All your inventory data is stored <strong>exclusively on your device</strong> using encrypted Realm database</li>
+            <li>We do not have access to your inventory data</li>
+            <li>If you uninstall the app, all local data will be deleted from your device</li>
+        </ul>
+
+        <h3>Data Transmission</h3>
+        <ul>
+            <li><strong>Barcode Lookups:</strong> Barcode numbers are transmitted over HTTPS to UPCitemdb API servers</li>
+            <li><strong>Crash Reports:</strong> Anonymous crash data is transmitted over HTTPS to Firebase servers</li>
+            <li>All network communication uses industry-standard encryption (TLS/SSL)</li>
+        </ul>
+
+        <h3>No Account Required</h3>
+        <ul>
+            <li>The app does not require account creation, login, or password</li>
+            <li>You are not required to provide any personal identification information (name, email, phone number, etc.)</li>
+        </ul>
+
+        <h2>Third-Party Services</h2>
+        <p>We use the following third-party services that may collect information:</p>
+
+        <h3>1. Firebase Crashlytics (Google)</h3>
+        <ul>
+            <li><strong>Purpose:</strong> Crash reporting and app stability monitoring</li>
+            <li><strong>Data Collected:</strong> Device information, crash logs, app version</li>
+            <li><strong>Privacy Policy:</strong> <a href="https://firebase.google.com/support/privacy" target="_blank">Firebase Privacy Policy</a></li>
+            <li><strong>Data Processing:</strong> Google Firebase (United States)</li>
+        </ul>
+
+        <h3>2. Firebase Analytics (Google)</h3>
+        <ul>
+            <li><strong>Purpose:</strong> Anonymous usage analytics to understand app usage patterns</li>
+            <li><strong>Data Collected:</strong> Anonymous usage events, device type, app version</li>
+            <li><strong>Privacy Policy:</strong> <a href="https://firebase.google.com/support/privacy" target="_blank">Firebase Privacy Policy</a></li>
+            <li><strong>Data Processing:</strong> Google Firebase (United States)</li>
+        </ul>
+
+        <h3>3. UPCitemdb API</h3>
+        <ul>
+            <li><strong>Purpose:</strong> Product information lookup for barcodes</li>
+            <li><strong>Data Sent:</strong> Barcode numbers only</li>
+            <li><strong>Privacy Policy:</strong> <a href="https://www.upcitemdb.com/privacy-policy" target="_blank">UPCitemdb Privacy</a></li>
+        </ul>
+
+        <h3>4. Google ML Kit (Barcode Scanning)</h3>
+        <ul>
+            <li><strong>Purpose:</strong> On-device barcode recognition</li>
+            <li><strong>Data Processing:</strong> All processing occurs <strong>locally on your device</strong></li>
+            <li><strong>Privacy Policy:</strong> <a href="https://developers.google.com/ml-kit/terms" target="_blank">Google ML Kit Privacy</a></li>
+            <li><strong>No Data Transmission:</strong> Images are processed on-device and not sent to Google servers</li>
+        </ul>
+
+        <h2>Data Sharing and Disclosure</h2>
+        <p>We do <strong>NOT</strong>:</p>
+        <ul>
+            <li>Sell your personal data to third parties</li>
+            <li>Share your inventory data with anyone</li>
+            <li>Use your data for advertising purposes</li>
+            <li>Track your location</li>
+            <li>Access your contacts, photos, or other personal files</li>
+        </ul>
+
+        <p>We may disclose information only in the following circumstances:</p>
+        <ul>
+            <li><strong>Legal Requirement:</strong> If required by law, court order, or government request</li>
+            <li><strong>App Functionality:</strong> Anonymous crash data to Firebase for debugging purposes</li>
+            <li><strong>Public APIs:</strong> Barcode numbers to UPCitemdb for product lookup (no personal information)</li>
+        </ul>
+
+        <h2>Your Rights and Choices</h2>
+
+        <h3>Camera Permission</h3>
+        <ul>
+            <li>You can enable or disable camera access at any time in your device settings</li>
+            <li>The app will still function without camera access (manual barcode entry available)</li>
+        </ul>
+
+        <h3>Data Deletion</h3>
+        <ul>
+            <li><strong>Local Data:</strong> You can delete individual items or all data within the app</li>
+            <li><strong>Complete Removal:</strong> Uninstalling the app will permanently delete all local data from your device</li>
+            <li><strong>Cached API Data:</strong> Cached product lookups are stored locally and deleted when you uninstall</li>
+        </ul>
+
+        <h2>Children's Privacy</h2>
+        <p>SupplyNest Inventory is not directed to children under the age of 13. We do not knowingly collect personal information from children under 13. If you are a parent or guardian and believe your child has provided us with personal information, please contact us, and we will delete such information.</p>
+
+        <h2>International Users</h2>
+        <p>Your data is stored locally on your device in your region. However, crash reports and analytics data may be transmitted to and processed by Firebase (Google) servers located in the United States. By using the app, you consent to the transfer of this anonymous data.</p>
+
+        <h2>Changes to This Privacy Policy</h2>
+        <p>We may update our Privacy Policy from time to time. We will notify you of any changes by:</p>
+        <ul>
+            <li>Posting the new Privacy Policy in the app and on this page</li>
+            <li>Updating the "Last Updated" date at the top of this policy</li>
+            <li>Showing an in-app notification for material changes (if applicable)</li>
+        </ul>
+        <p>You are advised to review this Privacy Policy periodically for any changes. Changes are effective when posted.</p>
+
+        <h2>Data Retention</h2>
+        <ul>
+            <li><strong>Inventory Data:</strong> Retained locally on your device until you delete items or uninstall the app</li>
+            <li><strong>Cached Product Lookups:</strong> Retained for 30 days, then automatically refreshed on next lookup</li>
+            <li><strong>Crash Reports:</strong> Retained by Firebase for 90 days</li>
+            <li><strong>Analytics Data:</strong> Retained by Firebase for 14 months</li>
+        </ul>
+
+        <h2>Security Measures</h2>
+        <p>We implement reasonable security measures to protect your data:</p>
+        <ul>
+            <li>Local database encryption (Realm)</li>
+            <li>HTTPS/TLS for all network communications</li>
+            <li>No data stored on external servers (except anonymous crash reports)</li>
+            <li>Regular security updates and patches</li>
+            <li>Minimal permissions (only camera and network access required)</li>
+        </ul>
+
+        <h2>Your Consent</h2>
+        <p>By using SupplyNest Inventory, you consent to:</p>
+        <ul>
+            <li>Local storage of inventory data on your device</li>
+            <li>Camera access for barcode scanning (if granted)</li>
+            <li>Transmission of barcode numbers to UPCitemdb API for product lookups</li>
+            <li>Anonymous crash and analytics data collection via Firebase (release builds only)</li>
+        </ul>
+
+        <div class="contact">
+            <h2>Contact Us</h2>
+            <p>If you have any questions, concerns, or requests regarding this Privacy Policy or our privacy practices, please contact us at:</p>
+            <p><strong>Email:</strong> [YOUR_EMAIL_ADDRESS]<br>
+            <strong>GitHub:</strong> [YOUR_GITHUB_REPOSITORY_URL] (for issue reporting)</p>
+        </div>
+
+        <h2>Legal Information</h2>
+        <p><strong>Developer:</strong> [YOUR_NAME or COMPANY_NAME]<br>
+        <strong>Location:</strong> [YOUR_LOCATION]<br>
+        <strong>App Name:</strong> SupplyNest Inventory<br>
+        <strong>Platform:</strong> Android</p>
+
+        <hr style="margin: 40px 0; border: none; border-top: 1px solid #ddd;">
+        <p style="text-align: center; color: #666; font-size: 14px;">This privacy policy was last updated on February 19, 2026</p>
+    </div>
+</body>
+</html>

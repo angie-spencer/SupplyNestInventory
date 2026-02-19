@@ -126,6 +126,8 @@ A modern, feature-rich Android inventory management app for craft supplies and y
 ## 📖 Documentation
 
 - **[PRODUCTION_READINESS_PLAN.md](PRODUCTION_READINESS_PLAN.md)** - ⭐ Complete action plan for production launch
+- **[PRIVACY_POLICY.md](PRIVACY_POLICY.md)** - Privacy policy (also available as [HTML](privacy_policy.html))
+- **[PRIVACY_POLICY_SETUP.md](PRIVACY_POLICY_SETUP.md)** - Guide for hosting privacy policy online
 - **[PRODUCTION_FEATURES_SUMMARY.md](PRODUCTION_FEATURES_SUMMARY.md)** - Complete production features overview
 - **[PRODUCTION_READY.md](PRODUCTION_READY.md)** - Production readiness detailed guide
 - **[API_SETUP.md](API_SETUP.md)** - Complete UPCitemdb API setup guide
