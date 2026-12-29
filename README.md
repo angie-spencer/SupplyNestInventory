@@ -96,7 +96,7 @@ A modern, feature-rich Android inventory management app for craft supplies and y
 
 1. **Clone the repository**
    ```bash
-   git clone <your-repo-url>
+   git clone
    cd SupplyNestInventory
    ```
 
@@ -271,10 +271,6 @@ The app uses `.deleteRealmIfMigrationNeeded()` in development mode. In productio
 3. Make your changes
 4. Test thoroughly
 5. Submit a pull request
-
-## 📝 License
-
-[Add your license here]
 
 ## 🙏 Acknowledgments
 
